@@ -685,7 +685,7 @@ build_request (char *line, request_t *req)
 			if (pathbuf[0] == '/')
 				strncpy (req->path, pathbuf, BUFSIZE);
 			else
-				snprintf (req->path, BUFSIZE, "/%s", pathbuf);
+				snprintf (req->path, BUFSIZE +1, "/%s", pathbuf);
 
 			if (info.server_name)
 				strncpy (req->host, info.server_name, BUFSIZE);
