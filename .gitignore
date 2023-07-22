@@ -4,4 +4,4 @@
 */.deps/*
 *.cache/*
 src/ntripcaster
-
+CMakeLists.txt.user
