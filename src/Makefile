@@ -11,12 +11,12 @@
 # PARTICULAR PURPOSE.
 
 
-SHELL = /bin/sh
+SHELL = /bin/bash
 
 srcdir = .
 top_srcdir = ..
 
-prefix = /home/fuxiangyu/Baidu_ADU/ntripcaster_github/output/
+prefix = /usr/local/ntripcaster
 exec_prefix = ${prefix}
 sbindir = ${exec_prefix}/sbin
 libexecdir = ${exec_prefix}/libexec
@@ -25,8 +25,8 @@ sysconfdir = ${prefix}/etc
 sharedstatedir = ${prefix}/com
 localstatedir = ${prefix}/var
 libdir = ${exec_prefix}/lib
-infodir = ${prefix}/info
-mandir = ${prefix}/man
+infodir = ${prefix}/share/info
+mandir = ${prefix}/share/man
 includedir = ${prefix}/include
 oldincludedir = /usr/include
 
@@ -58,12 +58,12 @@ POST_UNINSTALL = :
 CC = gcc
 CRYPTLIB = 
 MAINT = #
-MAKEINFO = /home/fuxiangyu/Baidu_ADU/ntripcaster_github/missing makeinfo
-NTRIPCASTER_BINDIR = /home/fuxiangyu/Baidu_ADU/ntripcaster_github/output//bin
+MAKEINFO = ${PWD}/ntripcaster/missing makeinfo
+NTRIPCASTER_BINDIR = /usr/local/bin
 NTRIPCASTER_ETCDIR = conf
-NTRIPCASTER_ETCDIR_INST = /home/fuxiangyu/Baidu_ADU/ntripcaster_github/output//conf
+NTRIPCASTER_ETCDIR_INST = /etc/ntripcaster
 NTRIPCASTER_LOGDIR = logs
-NTRIPCASTER_LOGDIR_INST = /home/fuxiangyu/Baidu_ADU/ntripcaster_github/output//logs
+NTRIPCASTER_LOGDIR_INST = /var/log/ntripcaster
 PACKAGE = ntripcaster
 RANLIB = ranlib
 THREADLIBS = -lpthread
