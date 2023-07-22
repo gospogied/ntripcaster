@@ -1,0 +1,12 @@
+[Unit]
+Description=ntripcaster
+After=network.target
+
+[Service]
+Restart=on-failure
+
+ExecStart=/usr/local/bin/ntripcaster
+
+[Install]
+WantedBy=multi-user.target
+
