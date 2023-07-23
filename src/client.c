@@ -467,7 +467,7 @@ send_sourcetable (connection_t *con) {
 
 	sock_write_line (con->sock, "SOURCETABLE 200 OK");
 	sock_write_line (con->sock, "Server: NTRIP NtripCaster %s/%s", info.version, info.ntrip_version);
-	ifp = fopen("../conf/sourcetable.dat","r");
+	ifp = fopen("/etc/ntripcaster/sourcetable.dat","r"); // FIXME path should be taken from build system
 	if (ifp != NULL) {
 		fseek(ifp, 0, SEEK_END);
 		fsize = (int)ftell(ifp);
