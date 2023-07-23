@@ -6,3 +6,5 @@
 *.swp
 src/ntripcaster
 CMakeLists.txt.user
+build/
+

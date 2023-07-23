@@ -74,8 +74,10 @@ if(HAVE_SYS_SOUNDCARD_H)
 endif()
 
 find_library(MATH m)
+find_library(PTHREAD pthread)
 add_executable(ntripcaster ${SOURCES})
 target_link_libraries(ntripcaster ${MATH})
+target_link_libraries(ntripcaster ${PTHREAD})
 
 if(NOT CMAKE_INSTALL_BINDIR)
 	SET(CMAKE_INSTALL_BINDIR "/usr/bin")
@@ -98,3 +100,4 @@ install(
 install(
 	FILES ${CONF_FILES} CONFIGURATIONS Debug DESTINATION ${SYSCONFDIR_INSTALL_PREFIX}/${PROJECT_NAME}/
 )
+
