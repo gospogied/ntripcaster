@@ -3,5 +3,6 @@
 *.P
 */.deps/*
 *.cache/*
+*.swp
 src/ntripcaster
 CMakeLists.txt.user
