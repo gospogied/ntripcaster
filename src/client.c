@@ -151,6 +151,7 @@ void client_auto_select_station(void *conarg) {
         len = sock_read_lines(con->sock, gpgga, BUFSIZE);
 		pos_t pos;
 		if (parse_gpgga_msg(gpgga, &pos) != 0) {
+			sleep(info.read_gpgga_interval);
 			continue;
 		}
 		client->pos.lat = pos.lat;
@@ -203,8 +204,8 @@ void client_auto_select_station(void *conarg) {
 		    	}
 		    }
 		    thread_mutex_unlock(&client->mutex);
-		    sleep(info.read_gpgga_interval);
             }
+		sleep(info.read_gpgga_interval);
 	}
 	thread_exit(0);
     return;
@@ -462,12 +463,14 @@ send_sourcetable (connection_t *con) {
 			nBufferBytes = 0,
 			fsize = 0;
 	char *time;
+	char *sourcetable;
 
 	time = get_log_time();
 
 	sock_write_line (con->sock, "SOURCETABLE 200 OK");
 	sock_write_line (con->sock, "Server: NTRIP NtripCaster %s/%s", info.version, info.ntrip_version);
-	ifp = fopen("/etc/ntripcaster/sourcetable.dat","r"); // FIXME path should be taken from build system
+	sourcetable = get_icecast_file ("sourcetable.dat", conf_file_e, R_OK);
+	ifp = sourcetable ? fopen (sourcetable, "r") : NULL;
 	if (ifp != NULL) {
 		fseek(ifp, 0, SEEK_END);
 		fsize = (int)ftell(ifp);
@@ -491,6 +494,7 @@ send_sourcetable (connection_t *con) {
 		fclose(ifp);
 	} else sock_write_line (con->sock, "NO SOURCETABLE AVAILABLE");
 
+	nfree(sourcetable);
 	free (time);
 }
 

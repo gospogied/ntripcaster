@@ -38,7 +38,7 @@ port 8000
 logdir logs
 logfile ntripcaster.log
 
-mountposfile @absolute_path_to_mountpos.conf@
+mountposfile /etc/ntripcaster/mountpos.conf
 auto_mount false
 read_gpgga_interval 3
 ############################ Access Control ###################################

@@ -32,17 +32,17 @@ check_include_file(math.h HAVE_MATH_H)
 if(HAVE_MATH_H)
 	add_definitions("-DHAVE_MATH_H")
 endif()
-check_include_file(dirent.h HAVE_SYS_RESOURCE_H)
-if(HAVE_SYS_RESOURCE_H)
-	add_definitions("-DHAVE_SYS_RESOURCE_H")
+check_include_file(dirent.h HAVE_DIRENT_H)
+if(HAVE_DIRENT_H)
+	add_definitions("-DHAVE_DIRENT_H")
 endif()
-check_include_file(fcntl.h HAVE_SYS_RESOURCE_H)
-if(HAVE_SYS_RESOURCE_H)
-	add_definitions("-DHAVE_SYS_RESOURCE_H")
+check_include_file(fcntl.h HAVE_FCNTL_H)
+if(HAVE_FCNTL_H)
+	add_definitions("-DHAVE_FCNTL_H")
 endif()
-check_include_file(history.h HAVE_SYS_RESOURCE_H)
-if(HAVE_SYS_RESOURCE_H)
-	add_definitions("-DHAVE_SYS_RESOURCE_H")
+check_include_file(history.h HAVE_HISTORY_H)
+if(HAVE_HISTORY_H)
+	add_definitions("-DHAVE_HISTORY_H")
 endif()
 check_include_file(malloc.h HAVE_MALLOC_H)
 if(HAVE_MALLOC_H)
@@ -90,7 +90,7 @@ install(
 	TARGETS ntripcaster RUNTIME CONFIGURATIONS Release DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 install(
-	TARGETS ntripcaster RUNTIME CONFIGURATIONS Debug DESTINATION ${BIN_INSTALL_PREFIX}
+	TARGETS ntripcaster RUNTIME CONFIGURATIONS Debug DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
 file(GLOB CONF_FILES conf/*.dist)
@@ -98,6 +98,6 @@ install(
 	FILES ${CONF_FILES} CONFIGURATIONS Release DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/${PROJECT_NAME}/
 )
 install(
-	FILES ${CONF_FILES} CONFIGURATIONS Debug DESTINATION ${SYSCONFDIR_INSTALL_PREFIX}/${PROJECT_NAME}/
+	FILES ${CONF_FILES} CONFIGURATIONS Debug DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/${PROJECT_NAME}/
 )
 

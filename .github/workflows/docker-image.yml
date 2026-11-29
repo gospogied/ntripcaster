@@ -1,0 +1,124 @@
+name: Docker image
+
+# What this does
+#   build      -> docker/build-push-action with the repo Dockerfile; also runs on every PR
+#   publish    -> only on version tags (v*) and on merges to master; pushes to GHCR, and to
+#                 Docker Hub only if DOCKERHUB_USERNAME / DOCKERHUB_TOKEN repo secrets are set
+#                 (they are not set yet, so the Hub step fails visibly until they are configured)
+# Tags published: <tagname> and latest for a tag push; <sha> and latest for a push to master.
+# Single platform: the cluster nodes are linux/amd64; building both arches just to ship amd64
+# would double build time for no benefit.
+# Note: this workflow is what publishes images. GitHub's default GITHUB_TOKEN is enough for GHCR.
+# On a tag push the job runs the workflow from the TAGGED commit, so the tagging commit must
+# already contain this file.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE_NAME: ntripcaster
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Compute image version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "VERSION=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build (no push)
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ${{ env.IMAGE_NAME }}:${{ env.VERSION }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test the image
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker run --rm --entrypoint sh ${{ env.IMAGE_NAME }}:${{ env.VERSION }} -ec '
+            test -x /usr/bin/ntripcaster
+            ls /usr/bin/ntripcaster
+            ls /etc/ntripcaster
+          '
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Docker Hub is optional: the steps are skipped when the secrets are absent, so the
+      # pipeline is green on GHCR alone and starts publishing to Hub as soon as the secrets exist.
+      - name: Detect Docker Hub credentials
+        if: github.event_name == 'push'
+        id: hub
+        run: |
+          if [ -n "${{ secrets.DOCKERHUB_TOKEN }}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "user=${{ secrets.DOCKERHUB_USERNAME }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DOCKERHUB_USERNAME/DOCKERHUB_TOKEN not configured; publishing to GHCR only"
+          fi
+
+      - name: Log in to Docker Hub
+        if: github.event_name == 'push' && steps.hub.outputs.enabled == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: docker.io
+          username: ${{ steps.hub.outputs.user }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push to GHCR
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ env.VERSION }}
+            ghcr.io/${{ github.repository }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=GPL-2.0-or-later
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
+
+      - name: Push to Docker Hub
+        if: github.event_name == 'push' && steps.hub.outputs.enabled == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.hub.outputs.user }}/${{ env.IMAGE_NAME }}:${{ env.VERSION }}
+            ${{ steps.hub.outputs.user }}/${{ env.IMAGE_NAME }}:latest
+          provenance: false
