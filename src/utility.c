@@ -1366,7 +1366,8 @@ void get_mount_location_from_file(char* file, char* mount, pos_t *pos) {
         if (line[ice_strlen(line) - 1] == '\n') {
             line[ice_strlen(line) - 1] = '\0';
         }
-        if (ice_strncmp(line, mount, ice_strlen(mount)) == 0) {
+        if (ice_strncmp(line, mount, ice_strlen(mount)) == 0 &&
+                line[ice_strlen(mount)] == ':') {
             get_mount_location(line, pos);
             close(mf);
             return;
@@ -1384,7 +1385,11 @@ void get_mount_location(char* line, pos_t *mp) {
 
      int i = 0;
      for (i = 0; i<3; ++i) {
-        splitc(item, line, ',');
+        if (splitc (item, line, ',') == NULL) {
+            /* the last field has no trailing separator: splitc clears the
+             * destination there, so take the remainder of the line */
+            strcpy (item, line);
+        }
         switch (i) {
             case 0:
                 //latitude
@@ -1396,7 +1401,7 @@ void get_mount_location(char* line, pos_t *mp) {
                 break;
             case 2:
                 //height
-                mp->height = atof(line);
+                mp->height = atof(item);
                 break;
             default:
                 break;
