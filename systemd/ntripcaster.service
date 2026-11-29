@@ -5,7 +5,7 @@ After=network.target
 [Service]
 Restart=on-failure
 
-ExecStart=/usr/local/bin/ntripcaster
+ExecStart=/usr/bin/ntripcaster
 
 [Install]
 WantedBy=multi-user.target
