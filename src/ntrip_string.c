@@ -124,7 +124,9 @@ splitc (char *first, char *rest, const char divider)
     }
 
     if (first != rest) {
-        strcpy(rest, p+1);
+        /* first and rest overlap when callers split in place, so the tail
+         * copy must tolerate overlapping ranges */
+        memmove(rest, p+1, strlen(p+1) + 1);
     }
 	return rest;
 }
