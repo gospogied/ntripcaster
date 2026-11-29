@@ -463,12 +463,14 @@ send_sourcetable (connection_t *con) {
 			nBufferBytes = 0,
 			fsize = 0;
 	char *time;
+	char *sourcetable;
 
 	time = get_log_time();
 
 	sock_write_line (con->sock, "SOURCETABLE 200 OK");
 	sock_write_line (con->sock, "Server: NTRIP NtripCaster %s/%s", info.version, info.ntrip_version);
-	ifp = fopen("/etc/ntripcaster/sourcetable.dat","r"); // FIXME path should be taken from build system
+	sourcetable = get_icecast_file ("sourcetable.dat", conf_file_e, R_OK);
+	ifp = sourcetable ? fopen (sourcetable, "r") : NULL;
 	if (ifp != NULL) {
 		fseek(ifp, 0, SEEK_END);
 		fsize = (int)ftell(ifp);
@@ -492,6 +494,7 @@ send_sourcetable (connection_t *con) {
 		fclose(ifp);
 	} else sock_write_line (con->sock, "NO SOURCETABLE AVAILABLE");
 
+	nfree(sourcetable);
 	free (time);
 }
 
